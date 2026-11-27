@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstudaFácil | Aula</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+    <div class="barra-conta">
+        <span id="saudacaoUsuario" class="usuario-logado" hidden></span>
+        <button id="btnSairConta" class="botao-conta sair" onclick="sairDaConta()" hidden>
+            🚪 Sair da conta
+        </button>
+    </div>
+
+    <div class="logo">📚 EstudaFácil</div>
+    <p>Seu espaço de aprendizagem!</p>
+</header>
+
+<div class="painel-acessibilidade-fixo">
+    <section class="acessibilidade" aria-label="Ferramentas de acessibilidade">
+        <div class="cabecalho-acessibilidade">
+            <h3>♿ Acessibilidade</h3>
+            <span id="status" role="status" aria-live="polite">
+                💙 Explore o conteúdo da matéria!
+            </span>
+        </div>
+        <div class="ferramentas">
+            <button class="btn-voz-destaque" onclick="iniciarVoz()">🎤 Comando de Voz</button>
+            <button onclick="lerMateria()">🔊 Ler</button>
+            <button onclick="pausarLeitura()">⏸ Pausar</button>
+            <button onclick="retomarLeitura()">▶ Continuar</button>
+            <button onclick="pararLeitura()">⏹ Parar</button>
+            <button onclick="aumentarFonte()">A+ Fonte</button>
+            <button onclick="diminuirFonte()">A- Fonte</button>
+            <button onclick="alternarContraste()">◐ Contraste</button>
+            <button onclick="alternarEspacamento()">↔ Espaçamento</button>
+        </div>
+    </section>
+</div>
+
+<main class="pagina-materia">
+    <a href="index.html" class="voltar">← Voltar às matérias</a>
+
+    <div class="cabecalho-materia">
+        <span class="etiqueta">APRENDA NO SEU RITMO</span>
+        <h1 id="tituloMateria">Carregando matéria...</h1>
+        <p id="descricaoMateria"></p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="botao-principal" onclick="lerMateria()">
+                🔊 Ouvir explicação
+            </button>
+            <button class="botao-principal" style="background: #2563eb;" onclick="window.location.href='index.html?abrirQuiz=1'">
+                🎯 Área de Quizzes
+            </button>
+        </div>
+    </div>
+
+    <section class="conteudo-materia">
+        <h2>📖 Introdução</h2>
+        <p id="introducao"></p>
+    </section>
+
+    <section class="conteudo-materia">
+        <h2>🎓 Aprenda mais com a EducaIA</h2>
+        <p>
+            Pergunte sobre qualquer tema desta matéria ou do mundo,
+            faça cálculos ou pratique na nossa Área de Quizzes em vários idiomas!
+        </p>
+        <button class="botao-principal" onclick="abrirAssistente()">
+            🤖 Perguntar à EducaIA
+        </button>
+    </section>
+</main>
+
+<footer>
+    <h3>📚 EstudaFácil</h3>
+    <p>Educação acessível é um direito de todos! 💙</p>
+</footer>
+
+<!-- BOTÕES FLUTUANTES DE IA E VOZ SEMPRE ACESSÍVEIS -->
+<div class="controles-flutuantes-ia">
+    <button class="botao-voz-flutuante" onclick="falarDiretoComIA()" aria-label="Falar por voz com a EducaIA" title="Falar por voz com a EducaIA">
+        🎤
+    </button>
+    <button class="botao-ia" onclick="alternarIA()" aria-label="Abrir EducaIA">
+        🤖 <span>Falar com IA</span>
+    </button>
+</div>
+
+<div id="janelaIA" class="janela-ia" hidden>
+    <div class="topo-ia">
+        <div>
+            <strong>🤖 EducaIA</strong>
+            <small>Sua companheira de estudos</small>
+        </div>
+        <button onclick="alternarIA()" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="config-ia">
+        <label for="anoAluno">Seu nível de estudo:</label>
+        <select id="anoAluno">
+            <option value="Não informado">Escolha seu nível</option>
+            <option>Educação Infantil</option>
+            <option>1º ano do Ensino Fundamental</option>
+            <option>2º ano do Ensino Fundamental</option>
+            <option>3º ano do Ensino Fundamental</option>
+            <option>4º ano do Ensino Fundamental</option>
+            <option>5º ano do Ensino Fundamental</option>
+            <option>6º ano do Ensino Fundamental</option>
+            <option>7º ano do Ensino Fundamental</option>
+            <option>8º ano do Ensino Fundamental</option>
+            <option>9º ano do Ensino Fundamental</option>
+            <option>1º ano do Ensino Médio</option>
+            <option>2º ano do Ensino Médio</option>
+            <option>3º ano do Ensino Médio</option>
+            <option>Ensino Superior</option>
+            <option>Estudo por conta própria</option>
+        </select>
+    </div>
+
+    <div id="mensagensIA" class="mensagens-ia" role="log"
+        aria-live="polite">
+        <div class="mensagem bot">
+            Olá! 💙 Pergunte sobre qualquer assunto que você quiser aprender agora!
+        </div>
+    </div>
+
+    <div class="atalhos-ia">
+        <button onclick="window.location.href='index.html?abrirQuiz=1'">🎯 Área de Quizzes</button>
+        <button onclick="perguntarSobreMateria()">📚 Tópicos da Matéria</button>
+    </div>
+
+    <form class="entrada-ia" onsubmit="enviarPergunta(event)">
+        <input id="perguntaIA" type="text"
+            maxlength="1500" placeholder="Pergunte qualquer coisa ou digite uma conta..."
+            required autocomplete="off">
+        <button type="button" onclick="perguntarPorVoz()" aria-label="Perguntar por voz">🎤</button>
+        <button type="submit" aria-label="Enviar">➤</button>
+    </form>
+
+    <p class="aviso-ia">
+        As respostas são lidas em voz alta automaticamente.
+    </p>
+</div>
+
+<script src="script.js"></script>
+<script src="ia.js"></script>
+
+<script>
+const parametros = new URLSearchParams(location.search);
+const materia = parametros.get("materia");
+
+const conteudos = {
+    "Matemática": "A Matemática estuda números, operações, medidas, formas geométricas, padrões e resolução de problemas.",
+    "Português": "A Língua Portuguesa desenvolve a leitura, escrita, interpretação de textos, comunicação e conhecimentos gramaticais.",
+    "Ciências": "As Ciências estudam os seres vivos, o corpo humano, a matéria, a energia, o planeta e o universo.",
+    "História": "A História investiga as sociedades humanas, acontecimentos, culturas e transformações ao longo do tempo.",
+    "Geografia": "A Geografia estuda o espaço geográfico, paisagens, territórios, população e relações entre sociedade e natureza.",
+    "Inglês": "O Inglês é uma língua utilizada em diferentes partes do mundo. Aprenda vocabulário, gramática, leitura e comunicação.",
+    "Arte": "A Arte envolve diferentes formas de expressão, como pintura, desenho, música, dança, teatro e escultura.",
+    "Educação Física": "A Educação Física trabalha movimentos, jogos, esportes, danças, práticas corporais e saúde."
+};
+
+const texto = conteudos[materia];
+
+if (texto) {
+    document.title = "EstudaFácil | " + materia;
+    document.getElementById("tituloMateria").textContent = materia;
+    document.getElementById("descricaoMateria").textContent =
+        "Explore os conteúdos de " + materia + ".";
+
+    document.getElementById("introducao").textContent = texto;
+} else {
+    document.getElementById("tituloMateria").textContent =
+        "Matéria não encontrada";
+
+    document.getElementById("introducao").textContent =
+        "Volte à página inicial e escolha uma disciplina.";
+}
+
+function lerMateria() {
+    if (texto) falar(materia + ". " + texto);
+}
+
+function abrirAssistente() {
+    alternarIA(true);
+    perguntarSobreMateria();
+}
+
+function perguntarSobreMateria() {
+    if (materia) {
+        perguntarRapido("Quero aprender " + materia);
+    } else {
+        perguntarRapido("Olá");
+    }
+}
+</script>
+
+</body>
+</html>

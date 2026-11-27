@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EstudaFácil: plataforma de estudos acessível com inteligência artificial.">
+    <title>EstudaFácil - Aprender sem Barreiras</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bloqueado">
+
+<!-- TELA DE ACESSO BLOQUEANTE (LOGIN E CADASTRO) -->
+<div id="telaAcesso" class="tela-acesso" role="dialog" aria-modal="true" aria-labelledby="tituloAcesso">
+    <div class="cartao-acesso">
+        <div class="cabecalho-acesso">
+            <div class="logo-acesso">📚 EstudaFácil</div>
+            <h1 id="tituloAcesso">Bem-vindo de volta!</h1>
+            <p id="subtituloAcesso">Entre na sua conta para acessar as aulas e a EducaIA.</p>
+        </div>
+
+        <div class="abas-acesso" role="tablist">
+            <button type="button" id="tabEntrar" class="aba-btn ativa" onclick="alternarModoAcesso('login')" role="tab" aria-selected="true">
+                Entrar
+            </button>
+            <button type="button" id="tabCadastrar" class="aba-btn" onclick="alternarModoAcesso('cadastro')" role="tab" aria-selected="false">
+                Criar conta
+            </button>
+        </div>
+
+        <p id="feedbackAcesso" class="feedback-acesso" role="alert" hidden></p>
+
+        <!-- FORMULÁRIO DE LOGIN -->
+        <form id="formLogin" class="form-acesso visivel" onsubmit="processarLogin(event)">
+            <div class="campo-grupo">
+                <label for="loginEmail">E-mail</label>
+                <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="loginSenha">Senha</label>
+                <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <div class="opcoes-login">
+                <label class="checkbox-lembrar">
+                    <input type="checkbox" id="lembrarMim" checked>
+                    <span>Lembrar de mim</span>
+                </label>
+                <a href="#" class="link-esqueci" onclick="recuperarSenha(event)">Esqueci minha senha</a>
+            </div>
+
+            <button type="submit" class="btn-acesso-principal">Entrar</button>
+
+            <p class="alternar-texto">
+                Não tem conta? <button type="button" class="link-alternar" onclick="alternarModoAcesso('cadastro')">Cadastre-se</button>
+            </p>
+        </form>
+
+        <!-- FORMULÁRIO DE CADASTRO -->
+        <form id="formCadastro" class="form-acesso" onsubmit="processarCadastro(event)">
+            <div class="campo-grupo">
+                <label for="cadNome">Nome completo</label>
+                <input id="cadNome" type="text" placeholder="Como quer ser chamado?" required autocomplete="name">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="cadEmail">E-mail</label>
+                <input id="cadEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="cadSenha">Senha</label>
+                <input id="cadSenha" type="password" placeholder="Crie uma senha (mín. 4 caracteres)" minlength="4" required autocomplete="new-password">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="cadNivel">Nível de estudo (opcional)</label>
+                <select id="cadNivel">
+                    <option value="Não informado">Escolha seu nível</option>
+                    <option>Educação Infantil</option>
+                    <option>1º ano do Ensino Fundamental</option>
+                    <option>2º ano do Ensino Fundamental</option>
+                    <option>3º ano do Ensino Fundamental</option>
+                    <option>4º ano do Ensino Fundamental</option>
+                    <option>5º ano do Ensino Fundamental</option>
+                    <option>6º ano do Ensino Fundamental</option>
+                    <option>7º ano do Ensino Fundamental</option>
+                    <option>8º ano do Ensino Fundamental</option>
+                    <option>9º ano do Ensino Fundamental</option>
+                    <option>1º ano do Ensino Médio</option>
+                    <option>2º ano do Ensino Médio</option>
+                    <option>3º ano do Ensino Médio</option>
+                    <option>Ensino Superior</option>
+                    <option>Estudo por conta própria</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-acesso-principal">Cadastrar</button>
+
+            <p class="alternar-texto">
+                Já tem uma conta? <button type="button" class="link-alternar" onclick="alternarModoAcesso('login')">Faça login</button>
+            </p>
+        </form>
+    </div>
+</div>
+
+<!-- TOPO DO SITE -->
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+    <div class="barra-conta">
+        <span id="saudacaoUsuario" class="usuario-logado" hidden></span>
+        <button id="btnSairConta" class="botao-conta sair" onclick="sairDaConta()" hidden>
+            🚪 Sair da conta
+        </button>
+    </div>
+
+    <div class="logo">📚 EstudaFácil</div>
+    <p>Aprender hoje, conquistar o amanhã!</p>
+    <span class="selo">EDUCAÇÃO PARA TODOS</span>
+</header>
+
+<!-- PAINEL DE ACESSIBILIDADE FIXO -->
+<div class="painel-acessibilidade-fixo">
+    <section class="acessibilidade" aria-label="Ferramentas de acessibilidade">
+        <div class="cabecalho-acessibilidade">
+            <h3>♿ Acessibilidade</h3>
+            <span id="status" role="status" aria-live="polite">
+                💙 Bem-vindo ao EstudaFácil!
+            </span>
+        </div>
+        <div class="ferramentas">
+            <button class="btn-voz-destaque" onclick="iniciarVoz()">🎤 Comando de Voz</button>
+            <button onclick="lerPagina()">🔊 Ler</button>
+            <button onclick="pausarLeitura()">⏸ Pausar</button>
+            <button onclick="retomarLeitura()">▶ Continuar</button>
+            <button onclick="pararLeitura()">⏹ Parar</button>
+            <button onclick="aumentarFonte()">A+ Fonte</button>
+            <button onclick="diminuirFonte()">A- Fonte</button>
+            <button onclick="alternarContraste()">◐ Contraste</button>
+            <button onclick="alternarEspacamento()">↔ Espaçamento</button>
+        </div>
+    </section>
+</div>
+
+<nav aria-label="Menu principal">
+    <a href="#inicio" onclick="mostrarTelaPrincipal('inicio')">Início</a>
+    <a href="#materias" onclick="mostrarTelaPrincipal('materias')">Matérias</a>
+    <a href="#area-quiz" onclick="abrirAreaQuiz(event)">🎯 Área de Quizzes</a>
+    <a href="#educaia" onclick="mostrarTelaPrincipal('educaia')">Inteligência Artificial</a>
+    <a href="#ajuda" onclick="mostrarTelaPrincipal('ajuda')">Ajuda</a>
+</nav>
+
+<!-- =========================================================
+     ÁREA 1: CONTEÚDO PRINCIPAL DO SITE
+     ========================================================= -->
+<main id="conteudo">
+
+    <section class="inicio" id="inicio">
+        <div class="inicio-texto">
+            <span class="etiqueta">SEU FUTURO COMEÇA AQUI</span>
+            <h1>Aprender pode ser fácil! ✨</h1>
+            <p>
+                Explore matérias, descubra conhecimentos e
+                aprenda no seu próprio ritmo com a ajuda da
+                inteligência artificial.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="botao-principal" onclick="irPara('materias')">
+                    Começar a estudar →
+                </button>
+                <button class="botao-principal" style="background: #2563eb;" onclick="abrirAreaQuiz(event)">
+                    🎯 Área de Quizzes
+                </button>
+            </div>
+        </div>
+
+        <div class="ilustracao" aria-hidden="true">
+            <span>📚</span>
+            <span>🎓</span>
+            <span>⭐</span>
+        </div>
+    </section>
+
+    <section id="materias">
+        <div class="titulo-secao">
+            <span class="etiqueta">EXPLORE E APRENDA</span>
+            <h2>📚 Escolha uma matéria</h2>
+            <p>Selecione uma disciplina para abrir suas aulas.</p>
+        </div>
+
+        <div class="cards">
+            <button class="card" onclick="abrirMateria('Matemática')">
+                <span class="icone">➗</span>
+                <strong>Matemática</strong>
+                <small>Números, cálculos e geometria</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('Português')">
+                <span class="icone">📝</span>
+                <strong>Português</strong>
+                <small>Leitura, escrita e gramática</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('Ciências')">
+                <span class="icone">🔬</span>
+                <strong>Ciências</strong>
+                <small>Natureza e corpo humano</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('História')">
+                <span class="icone">🏛️</span>
+                <strong>História</strong>
+                <small>Sociedades e acontecimentos</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('Geografia')">
+                <span class="icone">🌎</span>
+                <strong>Geografia</strong>
+                <small>Planeta e meio ambiente</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('Inglês')">
+                <span class="icone">🇬🇧</span>
+                <strong>Inglês</strong>
+                <small>Vocabulário e conversação</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('Arte')">
+                <span class="icone">🎨</span>
+                <strong>Arte</strong>
+                <small>Criatividade e expressão</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+
+            <button class="card" onclick="abrirMateria('Educação Física')">
+                <span class="icone">⚽</span>
+                <strong>Educação Física</strong>
+                <small>Esportes e movimento</small>
+                <span class="acessar">Estudar →</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="secao-ia" id="educaia">
+        <div class="apresentacao-ia">
+            <span class="etiqueta">SUA PROFESSORA VIRTUAL</span>
+            <h2>🤖 Conheça a EducaIA!</h2>
+            <p>
+                Pergunte sobre qualquer assunto do mundo, peça explicações
+                de matérias escolares, faça cálculos matemáticos ou acesse nossa
+                Área de Quizzes em vários idiomas!
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="botao-principal" onclick="alternarIA()">
+                    Conversar com a EducaIA →
+                </button>
+                <button class="botao-principal" style="background: #2563eb;" onclick="abrirAreaQuiz(event)">
+                    🎯 Ir para Quizzes
+                </button>
+            </div>
+        </div>
+        <div class="desenho-ia">🤖💙</div>
+    </section>
+
+    <section class="como-funciona">
+        <h2>Como funciona?</h2>
+        <div class="passos">
+            <article>
+                <span>01</span>
+                <h3>Escolha</h3>
+                <p>Selecione uma matéria.</p>
+            </article>
+            <article>
+                <span>02</span>
+                <h3>Aprenda</h3>
+                <p>Leia ou ouça as explicações.</p>
+            </article>
+            <article onclick="abrirAreaQuiz(event)" style="cursor: pointer;">
+                <span>03</span>
+                <h3>Pratique no Quiz 🎯</h3>
+                <p>Acesse a área de Quizzes em Português, Inglês ou Espanhol.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="ajuda" id="ajuda">
+        <h2>💙 Precisa de ajuda?</h2>
+        <p>Use o teclado, mouse ou comandos de voz.</p>
+        <button onclick="mostrarAjuda()">Conhecer comandos</button>
+    </section>
+
+</main>
+
+<!-- =========================================================
+     ÁREA 2: ÁREA EXCLUSIVA DE QUIZZES MULTILÍNGUES
+     ========================================================= -->
+<section id="secaoExclusivaQuiz" class="pagina-quiz" hidden>
+    <div class="barra-topo-quiz">
+        <button type="button" class="voltar btn-voltar-quiz" onclick="mostrarTelaPrincipal('inicio')">
+            ← Voltar ao início
+        </button>
+
+        <div class="placar-quiz" aria-live="polite">
+            <span class="badge-placar acertos">✅ Acertos: <strong id="placarAcertos">0</strong></span>
+            <span class="badge-placar total">📊 Respondidas: <strong id="placarTotal">0</strong></span>
+        </div>
+    </div>
+
+    <!-- CONFIGURAÇÃO DE IDIOMA E MATÉRIA -->
+    <div class="painel-config-quiz">
+        <div class="grupo-config">
+            <label>🌍 Idioma das perguntas:</label>
+            <div class="seletor-idiomas" role="group" aria-label="Escolher idioma">
+                <button type="button" class="btn-idioma ativo" data-lang="pt" onclick="mudarIdiomaQuiz('pt', this)">
+                    🇧🇷 Português
+                </button>
+                <button type="button" class="btn-idioma" data-lang="en" onclick="mudarIdiomaQuiz('en', this)">
+                    🇺🇸 English
+                </button>
+                <button type="button" class="btn-idioma" data-lang="es" onclick="mudarIdiomaQuiz('es', this)">
+                    🇪🇸 Español
+                </button>
+            </div>
+        </div>
+
+        <div class="grupo-config">
+            <label for="filtroMateriaQuiz">📚 Matéria:</label>
+            <select id="filtroMateriaQuiz" onchange="filtrarMateriaQuiz()">
+                <option value="Todas">Todas as matérias</option>
+                <option value="Matemática">Matemática</option>
+                <option value="Ciências">Ciências</option>
+                <option value="Geografia">Geografia</option>
+                <option value="História">História</option>
+                <option value="Português">Língua / Vocabulário</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- CARTÃO DA PERGUNTA DO QUIZ -->
+    <div class="cartao-quiz" aria-live="polite">
+        <div class="cabecalho-pergunta-quiz">
+            <span id="tagMateriaQuiz" class="etiqueta">MATEMÁTICA</span>
+            <span id="contadorQuestao" class="contador-questao">Questão 1</span>
+        </div>
+
+        <h2 id="textoPerguntaQuiz" class="titulo-pergunta-quiz">Carregando pergunta...</h2>
+
+        <div id="listaOpcoesQuiz" class="opcoes-quiz"></div>
+
+        <div id="feedbackQuiz" class="feedback-quiz" hidden></div>
+
+        <div class="acoes-rodape-quiz">
+            <button type="button" class="btn-secundario-quiz" onclick="responderQuizPorVoz()">
+                🎤 Falar resposta (ex: "Letra A")
+            </button>
+            <button type="button" id="btnProximaQuestao" class="botao-principal" onclick="proximaQuestaoQuiz()">
+                Próxima pergunta →
+            </button>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <h3>📚 EstudaFácil</h3>
+    <p>Educação acessível é um direito de todos! 💙</p>
+    <small>© 2026 EstudaFácil</small>
+</footer>
+
+<!-- BOTÕES FLUTUANTES DE IA E VOZ SEMPRE ACESSÍVEIS -->
+<div class="controles-flutuantes-ia">
+    <button class="botao-voz-flutuante" onclick="falarDiretoComIA()" aria-label="Falar por voz com a EducaIA" title="Falar por voz com a EducaIA">
+        🎤
+    </button>
+    <button id="abrirIA" class="botao-ia" onclick="alternarIA()" aria-label="Abrir EducaIA">
+        🤖 <span>Falar com IA</span>
+    </button>
+</div>
+
+<!-- JANELA DA EDUCAIA -->
+<div id="janelaIA" class="janela-ia" hidden>
+    <div class="topo-ia">
+        <div>
+            <strong>🤖 EducaIA</strong>
+            <small>Sua companheira de estudos</small>
+        </div>
+        <button onclick="alternarIA()" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="config-ia">
+        <label for="anoAluno">Seu nível de estudo:</label>
+        <select id="anoAluno">
+            <option value="Não informado">Escolha seu nível</option>
+            <option>Educação Infantil</option>
+            <option>1º ano do Ensino Fundamental</option>
+            <option>2º ano do Ensino Fundamental</option>
+            <option>3º ano do Ensino Fundamental</option>
+            <option>4º ano do Ensino Fundamental</option>
+            <option>5º ano do Ensino Fundamental</option>
+            <option>6º ano do Ensino Fundamental</option>
+            <option>7º ano do Ensino Fundamental</option>
+            <option>8º ano do Ensino Fundamental</option>
+            <option>9º ano do Ensino Fundamental</option>
+            <option>1º ano do Ensino Médio</option>
+            <option>2º ano do Ensino Médio</option>
+            <option>3º ano do Ensino Médio</option>
+            <option>Ensino Superior</option>
+            <option>Estudo por conta própria</option>
+        </select>
+    </div>
+
+    <div id="mensagensIA" class="mensagens-ia"
+        role="log" aria-live="polite">
+        <div class="mensagem bot">
+            Olá! 💙 Eu sou a EducaIA.
+            Pergunte sobre qualquer tema (ex: "O que é buraco negro?"), peça contas (ex: 12 * 5) ou clique em "Área de Quizzes"!
+        </div>
+    </div>
+
+    <div class="atalhos-ia">
+        <button onclick="abrirAreaQuiz(event)">🎯 Área de Quizzes</button>
+        <button onclick="perguntarRapido('O que é Sistema Solar?')">🪐 Sistema Solar</button>
+        <button onclick="perguntarRapido('Me ensine matemática.')">➗ Matemática</button>
+        <button onclick="perguntarRapido('Me ajude com Português.')">📝 Português</button>
+    </div>
+
+    <form class="entrada-ia" onsubmit="enviarPergunta(event)">
+        <input id="perguntaIA" type="text"
+            placeholder="Pergunte qualquer coisa ou digite uma conta..."
+            maxlength="1500" required autocomplete="off">
+        <button type="button" onclick="perguntarPorVoz()"
+            aria-label="Perguntar por voz">🎤</button>
+        <button type="submit" aria-label="Enviar">➤</button>
+    </form>
+
+    <p class="aviso-ia">
+        As respostas são lidas em voz alta automaticamente.
+    </p>
+</div>
+
+<script src="script.js"></script>
+<script src="ia.js"></script>
+
+<!-- LÓGICA INTEGRADA DA ÁREA EXCLUSIVA DE QUIZZES -->
+<script>
+let idiomaAtualQuiz = "pt";
+let materiaFiltroQuiz = "Todas";
+let indiceQuestaoAtual = 0;
+let questaoAtualObj = null;
+let jaRespondeuAtual = false;
+let acertosQuiz = 0;
+let totalRespondidasQuiz = 0;
+
+const questoesMultilingues = [
+    {
+        materia: "Matemática",
+        pt: { pergunta: "Quanto é 7 x 8?", opcoes: ["54", "56", "64"], explicacao: "7 multiplicado por 8 é igual a 56!" },
+        en: { pergunta: "What is 7 x 8?", opcoes: ["54", "56", "64"], explicacao: "7 multiplied by 8 equals 56!" },
+        es: { pergunta: "¿Cuánto es 7 x 8?", opcoes: ["54", "56", "64"], explicacao: "¡7 multiplicado por 8 es igual a 56!" },
+        correta: 1
+    },
+    {
+        materia: "Ciências",
+        pt: { pergunta: "Qual gás as plantas liberam durante a fotossíntese?", opcoes: ["Oxigênio", "Gás Hélio", "Gás Carbônico"], explicacao: "As plantas absorvem gás carbônico e liberam oxigênio!" },
+        en: { pergunta: "Which gas do plants release during photosynthesis?", opcoes: ["Oxygen", "Helium", "Carbon Dioxide"], explicacao: "Plants absorb carbon dioxide and release oxygen!" },
+        es: { pergunta: "¿Qué gas liberan las plantas durante la fotosíntesis?", opcoes: ["Oxígeno", "Gas Helio", "Dióxido de Carbono"], explicacao: "¡Las plantas absorben dióxido de carbono y liberan oxígeno!" },
+        correta: 0
+    },
+    {
+        materia: "Geografia",
+        pt: { pergunta: "Em quantas grandes regiões o Brasil é dividido?", opcoes: ["4 regiões", "5 regiões", "6 regiões"], explicacao: "São 5 regiões: Norte, Nordeste, Centro-Oeste, Sudeste e Sul." },
+        en: { pergunta: "Into how many major regions is Brazil divided?", opcoes: ["4 regions", "5 regions", "6 regions"], explicacao: "There are 5 regions: North, Northeast, Central-West, Southeast, and South." },
+        es: { pergunta: "¿En cuántas grandes regiones se divide Brasil?", opcoes: ["4 regiones", "5 regiones", "6 regiones"], explicacao: "Son 5 regiones: Norte, Noreste, Centro-Oeste, Sudeste y Sur." },
+        correta: 1
+    },
+    {
+        materia: "História",
+        pt: { pergunta: "Em que ano aconteceu a Independência do Brasil?", opcoes: ["1500", "1822", "1889"], explicacao: "A Independência do Brasil foi proclamada em 7 de setembro de 1822!" },
+        en: { pergunta: "In what year did Brazil's Independence happen?", opcoes: ["1500", "1822", "1889"], explicacao: "Brazil's Independence was proclaimed on September 7, 1822!" },
+        es: { pergunta: "¿En qué año ocurrió la Independencia de Brasil?", opcoes: ["1500", "1822", "1889"], explicacao: "¡La Independencia de Brasil fue proclamada el 7 de septiembre de 1822!" },
+        correta: 1
+    },
+    {
+        materia: "Português",
+        pt: { pergunta: "Qual palavra abaixo indica uma ação (verbo)?", opcoes: ["Caderno", "Feliz", "Estudar"], explicacao: "'Estudar' indica uma ação, portanto é um verbo!" },
+        en: { pergunta: "Which word below is an action (verb)?", opcoes: ["Notebook", "Happy", "To study"], explicacao: "'To study' indicates an action, so it is a verb!" },
+        es: { pergunta: "¿Qué palabra de abajo indica una acción (verbo)?", opcoes: ["Cuaderno", "Feliz", "Estudiar"], explicacao: "¡'Estudiar' indica una acción, por lo tanto es un verbo!" },
+        correta: 2
+    },
+    {
+        materia: "Ciências",
+        pt: { pergunta: "Qual é o maior planeta do Sistema Solar?", opcoes: ["Júpiter", "Marte", "Saturno"], explicacao: "Júpiter é o maior planeta do nosso Sistema Solar!" },
+        en: { pergunta: "What is the largest planet in the Solar System?", opcoes: ["Jupiter", "Mars", "Saturn"], explicacao: "Jupiter is the largest planet in our Solar System!" },
+        es: { pergunta: "¿Cuál es el planeta más grande del Sistema Solar?", opcoes: ["Júpiter", "Marte", "Saturno"], explicacao: "¡Júpiter es el planeta más grande de nuestro Sistema Solar!" },
+        correta: 0
+    }
+];
+
+const textosInterfaceQuiz = {
+    pt: { acertou: "🎉 Parabéns, você acertou!", errou: "💙 Quase lá! A resposta certa era a", letra: "Letra", proxima: "Próxima pergunta →" },
+    en: { acertou: "🎉 Congratulations, you got it right!", errou: "💙 Almost! The correct answer was", letra: "Letter", proxima: "Next question →" },
+    es: { acertou: "🎉 ¡Felicidades, acertaste!", errou: "💙 ¡Casi! La respuesta correcta era la", letra: "Letra", proxima: "Siguiente pregunta →" }
+};
+
+function abrirAreaQuiz(event) {
+    if (event) event.preventDefault();
+    const janelaIA = document.getElementById("janelaIA");
+    if (janelaIA) {
+        janelaIA.hidden = true;
+        janelaIA.classList.remove("aberta");
+    }
+    document.getElementById("conteudo").hidden = true;
+    const secaoQuiz = document.getElementById("secaoExclusivaQuiz");
+    secaoQuiz.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderizarQuestaoQuiz(true);
+}
+
+function mostrarTelaPrincipal(secaoDestino) {
+    pararLeitura();
+    document.getElementById("secaoExclusivaQuiz").hidden = true;
+    document.getElementById("conteudo").hidden = false;
+    if (secaoDestino) irPara(secaoDestino);
+}
+
+function obterListaFiltrada() {
+    if (materiaFiltroQuiz === "Todas") return questoesMultilingues;
+    return questoesMultilingues.filter(q => q.materia === materiaFiltroQuiz);
+}
+
+function mudarIdiomaQuiz(novoIdioma, botaoClicado) {
+    idiomaAtualQuiz = novoIdioma;
+    document.querySelectorAll(".btn-idioma").forEach(btn => btn.classList.remove("ativo"));
+    if (botaoClicado) botaoClicado.classList.add("ativo");
+    document.getElementById("btnProximaQuestao").textContent = textosInterfaceQuiz[idiomaAtualQuiz].proxima;
+    renderizarQuestaoQuiz(true);
+}
+
+function filtrarMateriaQuiz() {
+    materiaFiltroQuiz = document.getElementById("filtroMateriaQuiz").value;
+    indiceQuestaoAtual = 0;
+    renderizarQuestaoQuiz(true);
+}
+
+function renderizarQuestaoQuiz(lerAutomatico = false) {
+    const lista = obterListaFiltrada();
+    if (lista.length === 0) return;
+    if (indiceQuestaoAtual >= lista.length) indiceQuestaoAtual = 0;
+
+    questaoAtualObj = lista[indiceQuestaoAtual];
+    jaRespondeuAtual = false;
+
+    const conteudoIdioma = questaoAtualObj[idiomaAtualQuiz];
+    const letras = ["A", "B", "C"];
+
+    document.getElementById("tagMateriaQuiz").textContent = questaoAtualObj.materia.toUpperCase();
+    document.getElementById("contadorQuestao").textContent = `Questão ${indiceQuestaoAtual + 1} de ${lista.length}`;
+    document.getElementById("textoPerguntaQuiz").textContent = conteudoIdioma.pergunta;
+
+    const feedback = document.getElementById("feedbackQuiz");
+    feedback.hidden = true;
+    feedback.className = "feedback-quiz";
+
+    const containerOpcoes = document.getElementById("listaOpcoesQuiz");
+    containerOpcoes.innerHTML = "";
+
+    conteudoIdioma.opcoes.forEach((textoOpcao, idx) => {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "opcao-card-quiz";
+        botao.onclick = () => selecionarOpcaoQuiz(idx);
+        botao.innerHTML = `<span class="letra-opcao">${letras[idx]}</span><span class="texto-opcao">${textoOpcao}</span>`;
+        containerOpcoes.appendChild(botao);
+    });
+
+    if (lerAutomatico) lerPerguntaQuiz();
+}
+
+function selecionarOpcaoQuiz(indiceEscolhido) {
+    if (jaRespondeuAtual || !questaoAtualObj) return;
+    jaRespondeuAtual = true;
+
+    const letras = ["A", "B", "C"];
+    const indiceCorreto = questaoAtualObj.correta;
+    const acertou = indiceEscolhido === indiceCorreto;
+    const ui = textosInterfaceQuiz[idiomaAtualQuiz];
+    const explicacao = questaoAtualObj[idiomaAtualQuiz].explicacao;
+
+    totalRespondidasQuiz++;
+    if (acertou) acertosQuiz++;
+
+    document.getElementById("placarAcertos").textContent = acertosQuiz;
+    document.getElementById("placarTotal").textContent = totalRespondidasQuiz;
+
+    document.querySelectorAll(".opcao-card-quiz").forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === indiceCorreto) btn.classList.add("correta");
+        else if (idx === indiceEscolhido && !acertou) btn.classList.add("errada");
+    });
+
+    const feedback = document.getElementById("feedbackQuiz");
+    const mensagemResultado = acertou
+        ? `${ui.acertou} ${explicacao}`
+        : `${ui.errou} ${ui.letra} ${letras[indiceCorreto]}. ${explicacao}`;
+
+    feedback.textContent = mensagemResultado;
+    feedback.classList.add(acertou ? "sucesso" : "erro");
+    feedback.hidden = false;
+
+    falarNoIdiomaQuiz(mensagemResultado);
+}
+
+function proximaQuestaoQuiz() {
+    indiceQuestaoAtual++;
+    renderizarQuestaoQuiz(true);
+}
+
+function obterCodigoVoz() {
+    if (idiomaAtualQuiz === "en") return "en-US";
+    if (idiomaAtualQuiz === "es") return "es-ES";
+    return "pt-BR";
+}
+
+function falarNoIdiomaQuiz(texto) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const limpo = texto.replace(/[\u{1F300}-\u{1FAFF}]/gu, "");
+    const fala = new SpeechSynthesisUtterance(limpo);
+    const codigoLang = obterCodigoVoz();
+    fala.lang = codigoLang;
+    const vozes = speechSynthesis.getVoices();
+    const vozCompativel = vozes.find(v => v.lang.toLowerCase().includes(codigoLang.toLowerCase().slice(0, 2)));
+    if (vozCompativel) fala.voice = vozCompativel;
+    speechSynthesis.speak(fala);
+}
+
+function lerPerguntaQuiz() {
+    if (!questaoAtualObj) return;
+    const conteudo = questaoAtualObj[idiomaAtualQuiz];
+    const ui = textosInterfaceQuiz[idiomaAtualQuiz];
+    const letras = ["A", "B", "C"];
+    const textoCompleto = `${conteudo.pergunta}. ` +
+        conteudo.opcoes.map((op, i) => `${ui.letra} ${letras[i]}: ${op}`).join(". ");
+    falarNoIdiomaQuiz(textoCompleto);
+}
+
+function responderQuizPorVoz() {
+    escutarMicrofoneUnico(
+        obterCodigoVoz(),
+        () => atualizarStatus("🎤 Diga: Letra A, Letra B ou Letra C..."),
+        (transcricao) => {
+            const falado = transcricao
+                .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+            atualizarStatus("Você disse: " + falado);
+
+            if (falado.includes("proxima") || falado.includes("next") || falado.includes("siguiente")) {
+                proximaQuestaoQuiz();
+                return;
+            }
+
+            let indiceDetectado = -1;
+            if (/(?:letra|letter|alternativa|opcao|opcion|item)?\s*\ba\b/.test(falado) && !/\bb\b/.test(falado) && !/\bc\b/.test(falado)) {
+                indiceDetectado = 0;
+            } else if (/(?:letra|letter|alternativa|opcao|opcion|item)?\s*\bb\b/.test(falado)) {
+                indiceDetectado = 1;
+            } else if (/(?:letra|letter|alternativa|opcao|opcion|item)?\s*\bc\b/.test(falado)) {
+                indiceDetectado = 2;
+            }
+
+            if (indiceDetectado === -1 && questaoAtualObj) {
+                const opcoesNorm = questaoAtualObj[idiomaAtualQuiz].opcoes.map(o =>
+                    o.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                );
+                indiceDetectado = opcoesNorm.findIndex(op => falado.includes(op));
+            }
+
+            if (indiceDetectado !== -1) selecionarOpcaoQuiz(indiceDetectado);
+            else atualizarStatus("Não entendi a letra. Diga Letra A, Letra B ou Letra C.");
+        },
+        () => atualizarStatus("Não consegui ouvir. Tente novamente.")
+    );
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("abrirQuiz") === "1") {
+        abrirAreaQuiz();
+    }
+});
+</script>
+
+</body>
+</html>
